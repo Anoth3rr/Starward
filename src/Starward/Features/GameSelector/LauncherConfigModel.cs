@@ -109,6 +109,10 @@ public partial class LauncherConfigModel : ObservableObject
         {
             list.Add(Hypergryph);
         }
+        if (!list.Any(x => x.Id == LauncherId.KuroChinaOfficial))
+        {
+            list.Add(Kuro);
+        }
         list.AddRange([BiliGI, BiliHSR, BiliZZZ, .. LoadExtra()]);
         _all = list;
         return _all;
@@ -120,7 +124,7 @@ public partial class LauncherConfigModel : ObservableObject
     {
         if (CultureInfo.CurrentUICulture.Name is "zh-CN")
         {
-            return [miHoYo, HoYoverse, Hypergryph];
+            return [miHoYo, HoYoverse, Hypergryph, Kuro];
         }
         else
         {
@@ -244,6 +248,8 @@ public partial class LauncherConfigModel : ObservableObject
     public static LauncherConfigModel BiliZZZ => new("xV0f4r1GT0", 14, 0, ServerRegion.miHoYo, "bilibili - 绝区零", "ms-appx:///Assets/Image/icon_bilibili.png", "ms-appx:///Assets/Image/gameicon_bilibili.png", false, false);
 
     public static LauncherConfigModel Hypergryph => new(LauncherId.HypergryphChinaOfficial, 1, 1, ServerRegion.Hypergryph, "Hypergryph", "https://www.hypergryph.com/favicon.ico", "https://www.hypergryph.com/favicon.ico", false, false);
+
+    public static LauncherConfigModel Kuro => new(LauncherId.KuroChinaOfficial, 1, 1, ServerRegion.Kuro, "Kuro", "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1c/fa/85/1cfa85fb-2646-95a4-33b2-f00389d001bb/KRAppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg", "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1c/fa/85/1cfa85fb-2646-95a4-33b2-f00389d001bb/KRAppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg", false, false);
 
 
 

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
+using Starward.Core.Kuro;
 using Starward.Core.Passport;
 using Starward.GameInstall.Service;
 using Starward.GameInstall.Sophon;
@@ -140,6 +141,14 @@ public class HoYoPlayService
         if (config.Region is ServerRegion.Hypergryph)
         {
             return new HypergryphClient(_serviceProvider.GetRequiredService<HttpClient>())
+            {
+                LauncherConfig = config,
+                Language = CultureInfo.CurrentUICulture.Name,
+            };
+        }
+        if (config.Region is ServerRegion.Kuro)
+        {
+            return new KuroClient(_serviceProvider.GetRequiredService<HttpClient>())
             {
                 LauncherConfig = config,
                 Language = CultureInfo.CurrentUICulture.Name,

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
+using Starward.Core.Kuro;
 using Starward.Features.GameSelector;
 using Starward.Features.GameSetting;
 using Starward.Features.Passport;
@@ -195,6 +196,18 @@ internal partial class GameLauncherService
     }
 
 
+    public bool IsKuroGame(GameId gameId)
+    {
+        return _hoYoPlayService.GetLauncherConfig(gameId)?.Region is ServerRegion.Kuro;
+    }
+
+
+    public bool IsThirdPartyLauncherGame(GameId gameId)
+    {
+        return _hoYoPlayService.GetLauncherConfig(gameId)?.Region is ServerRegion.Hypergryph or ServerRegion.Kuro;
+    }
+
+
     /// <summary>
     /// 本地游戏版本
     /// </summary>
@@ -211,6 +224,10 @@ internal partial class GameLauncherService
         if (IsHypergryphGame(gameId))
         {
             return await HypergryphConfigHelper.GetLocalGameVersionAsync(installPath, cancellation);
+        }
+        if (IsKuroGame(gameId))
+        {
+            return await KuroConfigHelper.GetLocalGameVersionAsync(installPath, cancellation);
         }
         return (await GameConfigService.GetGameConfigIniAsync(installPath, cancellation))?.GameVersion;
     }
@@ -262,7 +279,7 @@ internal partial class GameLauncherService
     /// <returns></returns>
     public async Task<bool> CheckPreDownloadFinishedAsync(GameId gameId, string? installPath = null, CancellationToken cancellation = default)
     {
-        if (IsHypergryphGame(gameId))
+        if (IsThirdPartyLauncherGame(gameId))
         {
             return false;
         }
@@ -389,6 +406,8 @@ internal partial class GameLauncherService
             GameId.hyg_cn or GameId.hyg_global => "PetitPlanet.exe",
             GameId.ak_cn => "Arknights.exe",
             GameId.endfield_cn => "Endfield.exe",
+            GameId.wuwa_cn => "Wuthering Waves.exe",
+            GameId.pgr_cn => "PGR.exe",
             _ => null,
         };
         return name;

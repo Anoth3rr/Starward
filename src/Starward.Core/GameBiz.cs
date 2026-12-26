@@ -61,6 +61,14 @@ public record struct GameBiz
     public const string endfield_cn = "endfield_cn";
 
 
+    public const string wuwa = "wuwa";
+    public const string wuwa_cn = "wuwa_cn";
+
+
+    public const string pgr = "pgr";
+    public const string pgr_cn = "pgr_cn";
+
+
 
 
     public static bool TryParse(string? value, out GameBiz gameBiz)
@@ -86,6 +94,7 @@ public record struct GameBiz
         hkrpg_cn or hkrpg_global or hkrpg_bilibili => true,
         nap_cn or nap_global or nap_bilibili => true,
         ak_cn or endfield_cn => true,
+        wuwa_cn or pgr_cn => true,
         _ => false,
     };
 
@@ -111,6 +120,8 @@ public record struct GameBiz
         nap => CoreLang.Game_ZZZ,
         ak => "Arknights",
         endfield => "Arknights: Endfield",
+        wuwa => "Wuthering Waves",
+        pgr => "Punishing: Gray Raven",
         _ => "",
     };
 

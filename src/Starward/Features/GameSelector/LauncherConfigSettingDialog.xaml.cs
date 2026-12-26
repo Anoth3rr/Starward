@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
+using Starward.Core.Kuro;
 using Starward.Helpers;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,8 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
     private readonly HoYoPlayBetaClient _hoYoPlayBetaClient = AppConfig.GetService<HoYoPlayBetaClient>();
 
     private readonly HypergryphClient _hypergryphClient = AppConfig.GetService<HypergryphClient>();
+
+    private readonly KuroClient _kuroClient = AppConfig.GetService<KuroClient>();
 
 
     public LauncherConfigSettingDialog() : base()
@@ -167,15 +170,18 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(EditingConfig.Id) || string.IsNullOrWhiteSpace(EditingConfig.Name) || EditingConfig.Region is not ServerRegion.HoYoverse and not ServerRegion.miHoYo and not ServerRegion.Hypergryph)
+            if (string.IsNullOrWhiteSpace(EditingConfig.Id) || string.IsNullOrWhiteSpace(EditingConfig.Name) || EditingConfig.Region is not ServerRegion.HoYoverse and not ServerRegion.miHoYo and not ServerRegion.Hypergryph and not ServerRegion.Kuro)
             {
                 ErrorText = Lang.LauncherConfigSettingDialog_IDNameAndRegionCannotBeEmpty;
                 return;
             }
 
-            IHoYoPlayClient client = EditingConfig.Region is ServerRegion.Hypergryph
-                ? _hypergryphClient
-                : EditingConfig.IsBeta ? _hoYoPlayBetaClient : _hoYoPlayClient;
+            IHoYoPlayClient client = EditingConfig.Region switch
+            {
+                ServerRegion.Hypergryph => _hypergryphClient,
+                ServerRegion.Kuro => _kuroClient,
+                _ => EditingConfig.IsBeta ? _hoYoPlayBetaClient : _hoYoPlayClient,
+            };
             client.LauncherConfig = EditingConfig.ToLauncherConfig();
             List<GameInfo> gameInfos = await client.GetGameInfoAsync(token);
             if (gameInfos.Count is 0)

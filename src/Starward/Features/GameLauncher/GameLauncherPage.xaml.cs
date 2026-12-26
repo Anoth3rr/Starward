@@ -284,10 +284,10 @@ public sealed partial class GameLauncherPage : PageBase
                 }
                 return;
             }
-            bool isHypergryph = _gameLauncherService.IsHypergryphGame(CurrentGameId);
+            bool isThirdParty = _gameLauncherService.IsThirdPartyLauncherGame(CurrentGameId);
             bool isGameExeExists = await _gameLauncherService.IsGameExeExistsAsync(CurrentGameId, cancellation: cancellation);
             localGameVersion = await _gameLauncherService.GetLocalGameVersionAsync(CurrentGameId, cancellation: cancellation);
-            if (isGameExeExists && (localGameVersion != null || isHypergryph))
+            if (isGameExeExists && (localGameVersion != null || isThirdParty))
             {
                 GameState = GameState.StartGame;
             }
@@ -303,7 +303,7 @@ public sealed partial class GameLauncherPage : PageBase
                 GameState = GameState.UpdateGame;
                 return;
             }
-            if (isHypergryph)
+            if (isThirdParty)
             {
                 return;
             }
@@ -633,9 +633,9 @@ public sealed partial class GameLauncherPage : PageBase
     {
         try
         {
-            if (_gameLauncherService.IsHypergryphGame(CurrentGameId))
+            if (_gameLauncherService.IsThirdPartyLauncherGame(CurrentGameId))
             {
-                InAppToast.MainWindow?.Information(Lang.LauncherPage_InstallGame, "鹰角游戏暂不支持自动下载安装，请先使用官方启动器安装后再点击定位游戏。");
+                InAppToast.MainWindow?.Information(Lang.LauncherPage_InstallGame, "该厂商游戏暂不支持自动下载安装，请先使用官方启动器安装后再点击定位游戏。");
                 return;
             }
             if (_gameInstallTask is null)
@@ -727,9 +727,9 @@ public sealed partial class GameLauncherPage : PageBase
     {
         try
         {
-            if (_gameLauncherService.IsHypergryphGame(CurrentGameId))
+            if (_gameLauncherService.IsThirdPartyLauncherGame(CurrentGameId))
             {
-                InAppToast.MainWindow?.Information(Lang.LauncherPage_UpdateGame, $"检测到新版本 ({localGameVersion} -> {latestGameVersion})，鹰角游戏暂不支持自动更新，请使用官方启动器更新。");
+                InAppToast.MainWindow?.Information(Lang.LauncherPage_UpdateGame, $"检测到新版本 ({localGameVersion} -> {latestGameVersion})，该厂商游戏暂不支持自动更新，请使用官方启动器更新。");
                 return;
             }
             if (localGameVersion is not null && latestGameVersion > localGameVersion)

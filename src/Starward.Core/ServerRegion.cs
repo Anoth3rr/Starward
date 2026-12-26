@@ -7,4 +7,6 @@ public enum ServerRegion
     miHoYo = 1,
 
     Hypergryph = 2,
+
+    Kuro = 3,
 }

@@ -159,6 +159,7 @@
                                 <ComboBoxItem Content="HoYoverse" />
                                 <ComboBoxItem Content="miHoYo" />
                                 <ComboBoxItem Content="Hypergryph" />
+                                <ComboBoxItem Content="Kuro" />
                             </ComboBox>
                             <!--  channel  -->
                             <TextBlock Width="72"
