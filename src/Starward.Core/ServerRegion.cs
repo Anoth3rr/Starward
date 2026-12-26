@@ -9,4 +9,6 @@ public enum ServerRegion
     Hypergryph = 2,
 
     Kuro = 3,
+
+    HappyElements = 4,
 }

@@ -69,6 +69,10 @@ public record struct GameBiz
     public const string pgr_cn = "pgr_cn";
 
 
+    public const string silverpalace = "silverpalace";
+    public const string silverpalace_cn = "silverpalace_cn";
+
+
 
 
     public static bool TryParse(string? value, out GameBiz gameBiz)
@@ -95,6 +99,7 @@ public record struct GameBiz
         nap_cn or nap_global or nap_bilibili => true,
         ak_cn or endfield_cn => true,
         wuwa_cn or pgr_cn => true,
+        silverpalace_cn => true,
         _ => false,
     };
 
@@ -122,6 +127,7 @@ public record struct GameBiz
         endfield => "Arknights: Endfield",
         wuwa => "Wuthering Waves",
         pgr => "Punishing: Gray Raven",
+        silverpalace => "Silver Palace",
         _ => "",
     };
 

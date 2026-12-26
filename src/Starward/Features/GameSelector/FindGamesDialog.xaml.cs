@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.Win32;
 using Starward.Core;
+using Starward.Core.HappyElements;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
 using Starward.Core.Kuro;
@@ -311,6 +312,10 @@ public sealed partial class FindGamesDialog : ContentDialogBase
         if (model.LauncherConfig.Region is ServerRegion.Kuro)
         {
             return (await KuroConfigHelper.GetLocalGameVersionAsync(dir, cancellation))?.ToString();
+        }
+        if (model.LauncherConfig.Region is ServerRegion.HappyElements)
+        {
+            return (await HappyElementsConfigHelper.GetLocalGameVersionAsync(dir, cancellation))?.ToString();
         }
         string? version = model.ScanInfo?.GameExeList?.FirstOrDefault(x => string.Equals(x.MD5, md5, StringComparison.OrdinalIgnoreCase))?.Version;
         if (string.IsNullOrWhiteSpace(version))

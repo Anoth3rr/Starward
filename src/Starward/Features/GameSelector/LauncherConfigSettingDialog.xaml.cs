@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Starward.Core;
+using Starward.Core.HappyElements;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
 using Starward.Core.Kuro;
@@ -30,6 +31,8 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
     private readonly HypergryphClient _hypergryphClient = AppConfig.GetService<HypergryphClient>();
 
     private readonly KuroClient _kuroClient = AppConfig.GetService<KuroClient>();
+
+    private readonly HappyElementsClient _happyElementsClient = AppConfig.GetService<HappyElementsClient>();
 
 
     public LauncherConfigSettingDialog() : base()
@@ -170,7 +173,7 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(EditingConfig.Id) || string.IsNullOrWhiteSpace(EditingConfig.Name) || EditingConfig.Region is not ServerRegion.HoYoverse and not ServerRegion.miHoYo and not ServerRegion.Hypergryph and not ServerRegion.Kuro)
+            if (string.IsNullOrWhiteSpace(EditingConfig.Id) || string.IsNullOrWhiteSpace(EditingConfig.Name) || EditingConfig.Region is not ServerRegion.HoYoverse and not ServerRegion.miHoYo and not ServerRegion.Hypergryph and not ServerRegion.Kuro and not ServerRegion.HappyElements)
             {
                 ErrorText = Lang.LauncherConfigSettingDialog_IDNameAndRegionCannotBeEmpty;
                 return;
@@ -180,6 +183,7 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
             {
                 ServerRegion.Hypergryph => _hypergryphClient,
                 ServerRegion.Kuro => _kuroClient,
+                ServerRegion.HappyElements => _happyElementsClient,
                 _ => EditingConfig.IsBeta ? _hoYoPlayBetaClient : _hoYoPlayClient,
             };
             client.LauncherConfig = EditingConfig.ToLauncherConfig();

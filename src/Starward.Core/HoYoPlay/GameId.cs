@@ -53,6 +53,7 @@ public class GameId : IEquatable<GameId>
             GameBiz.endfield_cn => new GameId { Id = endfield_cn, GameBiz = GameBiz.endfield_cn },
             GameBiz.wuwa_cn => new GameId { Id = wuwa_cn, GameBiz = GameBiz.wuwa_cn },
             GameBiz.pgr_cn => new GameId { Id = pgr_cn, GameBiz = GameBiz.pgr_cn },
+            GameBiz.silverpalace_cn => new GameId { Id = silverpalace_cn, GameBiz = GameBiz.silverpalace_cn },
             _ => null,
         };
     }
@@ -122,6 +123,8 @@ public class GameId : IEquatable<GameId>
 
     public const string wuwa_cn = "G152";
     public const string pgr_cn = "G148";
+
+    public const string silverpalace_cn = "silverpalace_cn";
 
 
 

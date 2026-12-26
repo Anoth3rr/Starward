@@ -160,6 +160,7 @@
                                 <ComboBoxItem Content="miHoYo" />
                                 <ComboBoxItem Content="Hypergryph" />
                                 <ComboBoxItem Content="Kuro" />
+                                <ComboBoxItem Content="HappyElements" />
                             </ComboBox>
                             <!--  channel  -->
                             <TextBlock Width="72"

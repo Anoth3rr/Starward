@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Starward.Core;
+using Starward.Core.HappyElements;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
 using Starward.Core.Kuro;
@@ -149,6 +150,14 @@ public class HoYoPlayService
         if (config.Region is ServerRegion.Kuro)
         {
             return new KuroClient(_serviceProvider.GetRequiredService<HttpClient>())
+            {
+                LauncherConfig = config,
+                Language = CultureInfo.CurrentUICulture.Name,
+            };
+        }
+        if (config.Region is ServerRegion.HappyElements)
+        {
+            return new HappyElementsClient
             {
                 LauncherConfig = config,
                 Language = CultureInfo.CurrentUICulture.Name,

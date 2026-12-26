@@ -58,7 +58,7 @@ internal partial class GameFeatureConfig
             GameId.nap_global => nap_global,
             GameId.nap_bili => nap_bilibili,
             GameId.hyg_cn or GameId.hyg_global => hyg,
-            GameId.ak_cn or GameId.endfield_cn or GameId.wuwa_cn or GameId.pgr_cn => hypergryph,
+            GameId.ak_cn or GameId.endfield_cn or GameId.wuwa_cn or GameId.pgr_cn or GameId.silverpalace_cn => hypergryph,
             _ => Default,
         };
         return config;

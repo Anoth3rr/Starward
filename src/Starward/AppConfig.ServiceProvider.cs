@@ -12,6 +12,7 @@ using Starward.Core.GameRecord.Genshin;
 using Starward.Core.GameRecord.Planet;
 using Starward.Core.GameRecord.StarRail;
 using Starward.Core.GameRecord.ZZZ;
+using Starward.Core.HappyElements;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
 using Starward.Core.Kuro;
@@ -100,6 +101,7 @@ public static partial class AppConfig
         sc.AddSingleton<HoYoPlayBetaClient>();
         sc.AddSingleton<HypergryphClient>();
         sc.AddSingleton<KuroClient>();
+        sc.AddSingleton<HappyElementsClient>();
         sc.AddSingleton<GameNoticeClient>();
         sc.AddSingleton<BackgroundService>();
         sc.AddSingleton<GameLauncherService>();

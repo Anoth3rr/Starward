@@ -21,6 +21,8 @@ public abstract class LauncherId
 
     public const string KuroChinaOfficial = "10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ";
 
+    public const string HappyElementsChinaOfficial = "happyelements_cn";
+
 
     public static bool IsChinaOfficial(string launcherId)
     {
@@ -52,6 +54,12 @@ public abstract class LauncherId
     }
 
 
+    public static bool IsHappyElementsChinaOfficial(string launcherId)
+    {
+        return launcherId is HappyElementsChinaOfficial;
+    }
+
+
     public static string? FromGameBiz(GameBiz biz)
     {
         return biz.Value switch
@@ -63,6 +71,7 @@ public abstract class LauncherId
             GameBiz.nap_bilibili => BilibiliZZZ,
             GameBiz.ak_cn or GameBiz.endfield_cn => HypergryphChinaOfficial,
             GameBiz.wuwa_cn or GameBiz.pgr_cn => KuroChinaOfficial,
+            GameBiz.silverpalace_cn => HappyElementsChinaOfficial,
             string value when value.EndsWith("_cn") => ChinaOfficial,
             string value when value.EndsWith("_global") => GlobalOfficial,
             _ => null,

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using Starward.Core;
+using Starward.Core.HappyElements;
 using Starward.Core.HoYoPlay;
 using Starward.Core.Hypergryph;
 using Starward.Core.Kuro;
@@ -202,9 +203,15 @@ internal partial class GameLauncherService
     }
 
 
+    public bool IsHappyElementsGame(GameId gameId)
+    {
+        return _hoYoPlayService.GetLauncherConfig(gameId)?.Region is ServerRegion.HappyElements;
+    }
+
+
     public bool IsThirdPartyLauncherGame(GameId gameId)
     {
-        return _hoYoPlayService.GetLauncherConfig(gameId)?.Region is ServerRegion.Hypergryph or ServerRegion.Kuro;
+        return _hoYoPlayService.GetLauncherConfig(gameId)?.Region is ServerRegion.Hypergryph or ServerRegion.Kuro or ServerRegion.HappyElements;
     }
 
 
@@ -228,6 +235,10 @@ internal partial class GameLauncherService
         if (IsKuroGame(gameId))
         {
             return await KuroConfigHelper.GetLocalGameVersionAsync(installPath, cancellation);
+        }
+        if (IsHappyElementsGame(gameId))
+        {
+            return await HappyElementsConfigHelper.GetLocalGameVersionAsync(installPath, cancellation);
         }
         return (await GameConfigService.GetGameConfigIniAsync(installPath, cancellation))?.GameVersion;
     }
@@ -408,6 +419,7 @@ internal partial class GameLauncherService
             GameId.endfield_cn => "Endfield.exe",
             GameId.wuwa_cn => "Wuthering Waves.exe",
             GameId.pgr_cn => "PGR.exe",
+            GameId.silverpalace_cn => "SilverPalaceClient-Win64-Shipping.exe",
             _ => null,
         };
         return name;
@@ -425,10 +437,40 @@ internal partial class GameLauncherService
         installPath ??= GetGameInstallPath(gameId);
         if (!string.IsNullOrWhiteSpace(installPath))
         {
-            var exe = Path.Join(installPath, await GetGameExeNameAsync(gameId, cancellation));
-            return File.Exists(exe);
+            string exeName = await GetGameExeNameAsync(gameId, cancellation);
+            return ResolveGameExePath(gameId, installPath, exeName) is not null;
         }
         return false;
+    }
+
+
+    private static string? ResolveGameExePath(GameId gameId, string? installPath, string exeName)
+    {
+        if (string.IsNullOrWhiteSpace(installPath))
+        {
+            return null;
+        }
+        string direct = Path.Join(installPath, exeName);
+        if (File.Exists(direct))
+        {
+            return direct;
+        }
+        if (gameId.Id is GameId.silverpalace_cn)
+        {
+            foreach (string relative in new[]
+            {
+                Path.Join("SilverPalace", "Binaries", "Win64", exeName),
+                Path.Join("Binaries", "Win64", exeName),
+            })
+            {
+                string nested = Path.Join(installPath, relative);
+                if (File.Exists(nested))
+                {
+                    return nested;
+                }
+            }
+        }
+        return null;
     }
 
 
@@ -497,11 +539,8 @@ internal partial class GameLauncherService
             string? exe = null, verb = null;
             if (Directory.Exists(installPath))
             {
-                var e = Path.Join(installPath, await GetGameExeNameAsync(gameId, cancellation));
-                if (File.Exists(e))
-                {
-                    exe = e;
-                }
+                string exeName = await GetGameExeNameAsync(gameId, cancellation);
+                exe = ResolveGameExePath(gameId, installPath, exeName);
             }
             bool thirdPartyTool = false;
             if (string.IsNullOrWhiteSpace(exe) && AppConfig.GetEnableThirdPartyTool(gameId))
@@ -523,7 +562,7 @@ internal partial class GameLauncherService
             {
                 var folder = GetGameInstallPath(gameId);
                 var name = await GetGameExeNameAsync(gameId, cancellation);
-                exe = Path.Join(folder, name);
+                exe = ResolveGameExePath(gameId, folder, name) ?? Path.Join(folder, name);
                 verb = "runas";
                 if (!File.Exists(exe))
                 {
