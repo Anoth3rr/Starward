@@ -35,7 +35,7 @@ public sealed record HypergryphGameDefinition(
         ExeFileName: "Arknights.exe",
         InstallationDir: "Arknights Game",
         GameScreenshotDir: "ScreenShot",
-        IconUrl: "https://ak.hypergryph.com/favicon.ico");
+        IconUrl: "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c7/05/61/c705618e-f3b5-ccfc-9373-80d2bdf9a48b/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg");
 
     public static readonly HypergryphGameDefinition EndfieldCN = new(
         AppCode: GameId.endfield_cn,
@@ -47,7 +47,7 @@ public sealed record HypergryphGameDefinition(
         ExeFileName: "Endfield.exe",
         InstallationDir: "Arknights Endfield Game",
         GameScreenshotDir: "ScreenShot",
-        IconUrl: "https://endfield.hypergryph.com/favicon.ico");
+        IconUrl: "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/27/37/a1/2737a1b0-5428-64a6-0c4e-6fb34fc02e05/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg");
 
     private static readonly IReadOnlyList<HypergryphGameDefinition> ChinaOfficialGames =
     [
