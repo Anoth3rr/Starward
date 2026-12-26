@@ -441,7 +441,12 @@ internal partial class GameLauncherService
     {
         int currentSessionId = Process.GetCurrentProcess().SessionId;
         var name = (await GetGameExeNameAsync(gameId, cancellation)).Replace(".exe", "");
-        return Process.GetProcessesByName(name).Where(x => x.SessionId == currentSessionId && !IsProcessPending(x)).FirstOrDefault();
+        Process? process = Process.GetProcessesByName(name).Where(x => x.SessionId == currentSessionId && !IsProcessPending(x)).FirstOrDefault();
+        if (process is null && gameId.Id is GameId.wuwa_cn)
+        {
+            process = Process.GetProcessesByName("Client-Win64-Shipping").Where(x => x.SessionId == currentSessionId && !IsProcessPending(x)).FirstOrDefault();
+        }
+        return process;
     }
 
 
@@ -534,6 +539,11 @@ internal partial class GameLauncherService
             await AppendLoginAuthTicketAsync(sb, gameId, token);
             SetGenshinEnableHDR(gameId);
             string arg = sb.ToString();
+
+            if (!thirdPartyTool && gameId.Id is GameId.wuwa_cn)
+            {
+                arg = KuroGameLauncher.BuildWutheringWavesArguments(Path.GetDirectoryName(exe), arg);
+            }
 
             if (!thirdPartyTool && IsHypergryphGame(gameId))
             {
