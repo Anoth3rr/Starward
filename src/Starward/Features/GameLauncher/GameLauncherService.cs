@@ -516,6 +516,47 @@ internal partial class GameLauncherService
             SetGenshinEnableHDR(gameId);
             string arg = sb.ToString();
 
+            if (!thirdPartyTool && IsHypergryphGame(gameId))
+            {
+                int subChannel = _hoYoPlayService.GetLauncherConfig(gameId)?.SubChannel ?? 1;
+                string hgArg = HypergryphGameLauncher.BuildLaunchArguments(arg, subChannel);
+                if (AppConfig.IsAdmin)
+                {
+                    var session = HypergryphGameLauncher.Launch(exe, hgArg);
+                    _ = Task.Run(() => session.WaitForGameExitAndCleanup());
+                    Process hgProcess = Process.GetProcessById(session.GameProcessId);
+                    await _playTimeRecorderService.StartProcessToLogAsync(gameId, hgProcess.Id);
+                    return hgProcess;
+                }
+                else
+                {
+                    Process? helper = HypergryphGameLauncher.StartElevatedHelper(AppConfig.StarwardExecutePath, exe, hgArg, out string errorFilePath);
+                    if (helper is not null)
+                    {
+                        using var helperCts = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+                        helperCts.CancelAfter(TimeSpan.FromSeconds(2));
+                        try
+                        {
+                            await helper.WaitForExitAsync(helperCts.Token);
+                            if (helper.ExitCode != 0 && File.Exists(errorFilePath))
+                            {
+                                string err = await File.ReadAllTextAsync(errorFilePath, cancellation);
+                                try { File.Delete(errorFilePath); } catch { }
+                                if (!string.IsNullOrWhiteSpace(err))
+                                {
+                                    throw new Exception(err);
+                                }
+                            }
+                        }
+                        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+                        {
+                        }
+                        return await _playTimeRecorderService.StartProcessToLogAsync(gameId);
+                    }
+                    return null;
+                }
+            }
+
             if (!thirdPartyTool && AppConfig.StartGameWithCMD)
             {
                 arg = $"""/c start "" /d "{Path.GetDirectoryName(exe)}" "{exe}" {arg}""";

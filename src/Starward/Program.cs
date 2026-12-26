@@ -30,6 +30,10 @@ public static class Program
     static void Main(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+        if (args.Length > 0 && args[0].Equals(HypergryphGameLauncher.CliCommand, StringComparison.OrdinalIgnoreCase))
+        {
+            Environment.Exit(HypergryphGameLauncher.RunCliHelper(args));
+        }
         Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.Normal;
 
         AppConfig.IsWidgetProviderProcess = args.Length > 0 && args[0] is "-WidgetComServer";
