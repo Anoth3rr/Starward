@@ -17,6 +17,8 @@ public abstract class LauncherId
 
     public const string BilibiliZZZ = "xV0f4r1GT0";
 
+    public const string HypergryphChinaOfficial = "abYeZZ16BPluCFyT";
+
 
     public static bool IsChinaOfficial(string launcherId)
     {
@@ -36,6 +38,12 @@ public abstract class LauncherId
     }
 
 
+    public static bool IsHypergryphChinaOfficial(string launcherId)
+    {
+        return launcherId is HypergryphChinaOfficial;
+    }
+
+
     public static string? FromGameBiz(GameBiz biz)
     {
         return biz.Value switch
@@ -45,6 +53,7 @@ public abstract class LauncherId
             GameBiz.hk4e_bilibili => BilibiliGenshin,
             GameBiz.hkrpg_bilibili => BilibiliStarRail,
             GameBiz.nap_bilibili => BilibiliZZZ,
+            GameBiz.ak_cn or GameBiz.endfield_cn => HypergryphChinaOfficial,
             string value when value.EndsWith("_cn") => ChinaOfficial,
             string value when value.EndsWith("_global") => GlobalOfficial,
             _ => null,

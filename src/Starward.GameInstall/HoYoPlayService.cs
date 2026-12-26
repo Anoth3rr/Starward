@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
+using Starward.Core.Hypergryph;
 using Starward.Core.Passport;
 using Starward.GameInstall.Service;
 using Starward.GameInstall.Sophon;
@@ -55,9 +56,7 @@ public class HoYoPlayService
             {
                 foreach (var item in store)
                 {
-                    IHoYoPlayClient client = item.LauncherConfig.IsBeta
-                        ? new HoYoPlayBetaClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = item.LauncherConfig, Language = CultureInfo.CurrentUICulture.Name, PassportUserInfo = this.PassportUserInfo }
-                        : new HoYoPlayClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = item.LauncherConfig, Language = CultureInfo.CurrentUICulture.Name };
+                    IHoYoPlayClient client = CreateClient(item.LauncherConfig);
                     foreach (var gameId in item.GameIds)
                     {
                         _clients[gameId] = client;
@@ -136,6 +135,22 @@ public class HoYoPlayService
     }
 
 
+    private IHoYoPlayClient CreateClient(LauncherConfig config)
+    {
+        if (config.Region is ServerRegion.Hypergryph)
+        {
+            return new HypergryphClient(_serviceProvider.GetRequiredService<HttpClient>())
+            {
+                LauncherConfig = config,
+                Language = CultureInfo.CurrentUICulture.Name,
+            };
+        }
+        return config.IsBeta
+            ? new HoYoPlayBetaClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = config, Language = CultureInfo.CurrentUICulture.Name, PassportUserInfo = this.PassportUserInfo }
+            : new HoYoPlayClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = config, Language = CultureInfo.CurrentUICulture.Name };
+    }
+
+
     private IHoYoPlayClient GetClient(GameId gameId)
     {
         if (_clients.TryGetValue(gameId, out IHoYoPlayClient? client))
@@ -153,9 +168,7 @@ public class HoYoPlayService
         List<(GameId GameId, IHoYoPlayClient Client)> list = new();
         await Parallel.ForEachAsync(launcherConfigs, cancellation, async (config, token) =>
         {
-            IHoYoPlayClient client = config.IsBeta
-                ? new HoYoPlayBetaClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = config, Language = CultureInfo.CurrentUICulture.Name, PassportUserInfo = this.PassportUserInfo }
-                : new HoYoPlayClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = config, Language = CultureInfo.CurrentUICulture.Name };
+            IHoYoPlayClient client = CreateClient(config);
             List<GameInfo> games = await client.GetGameInfoAsync(cancellation).ConfigureAwait(false);
             await _cache.SetAsync($"{nameof(GameInfo)}_{config.Id}", games, _cache.CreateEntryOptions().SetFailSafe(true, TimeSpan.MaxValue), tags: _tags, token: cancellation).ConfigureAwait(false);
             lock (list)
@@ -193,9 +206,7 @@ public class HoYoPlayService
         IHoYoPlayClient? client = _clients.Values.FirstOrDefault(x => x.LauncherConfig.Id == launcherConfig.Id);
         if (client is null || client.LauncherConfig != launcherConfig)
         {
-            client = launcherConfig.IsBeta
-                ? new HoYoPlayBetaClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = launcherConfig, Language = CultureInfo.CurrentUICulture.Name, PassportUserInfo = this.PassportUserInfo }
-                : new HoYoPlayClient(_serviceProvider.GetRequiredService<HttpClient>()) { LauncherConfig = launcherConfig, Language = CultureInfo.CurrentUICulture.Name };
+            client = CreateClient(launcherConfig);
             await _cache.ExpireAsync($"{nameof(GameInfo)}_{launcherConfig.Id}", null, cancellation);
         }
         List<GameInfo> infos = await _cache.GetOrSetAsync($"{nameof(GameInfo)}_{launcherConfig.Id}", async token =>

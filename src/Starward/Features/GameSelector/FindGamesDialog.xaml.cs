@@ -4,7 +4,9 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.Win32;
+using Starward.Core;
 using Starward.Core.HoYoPlay;
+using Starward.Core.Hypergryph;
 using Starward.GameInstall;
 using Starward.GameInstall.Model;
 using Starward.GameInstall.Service;
@@ -299,8 +301,12 @@ public sealed partial class FindGamesDialog : ContentDialogBase
     }
 
 
-    private static string? GetGameVersion(FindGameModel model, string? md5, GameConfigIni? configIni)
+    private static async Task<string?> GetGameVersionAsync(FindGameModel model, string dir, string? md5, GameConfigIni? configIni, CancellationToken cancellation)
     {
+        if (model.LauncherConfig.Region is ServerRegion.Hypergryph)
+        {
+            return (await HypergryphConfigHelper.GetLocalGameVersionAsync(dir, cancellation))?.ToString();
+        }
         string? version = model.ScanInfo?.GameExeList?.FirstOrDefault(x => string.Equals(x.MD5, md5, StringComparison.OrdinalIgnoreCase))?.Version;
         if (string.IsNullOrWhiteSpace(version))
         {
@@ -349,7 +355,7 @@ public sealed partial class FindGamesDialog : ContentDialogBase
                             item.Paths.Add(new FindGameModelPath
                             {
                                 InstallPath = dir,
-                                Version = GetGameVersion(item, md5, configIni),
+                                Version = await GetGameVersionAsync(item, dir, md5, configIni, cancellation),
                                 SizeText = GetFolderSize(dir),
                             });
                             if (!result.Contains(item))
@@ -364,7 +370,7 @@ public sealed partial class FindGamesDialog : ContentDialogBase
                                 item.Paths.Add(new FindGameModelPath
                                 {
                                     InstallPath = dir,
-                                    Version = GetGameVersion(item, md5, configIni),
+                                    Version = await GetGameVersionAsync(item, dir, md5, configIni, cancellation),
                                     SizeText = GetFolderSize(dir),
                                 });
                                 if (!result.Contains(item))
@@ -379,7 +385,7 @@ public sealed partial class FindGamesDialog : ContentDialogBase
                                     item1.Paths.Add(new FindGameModelPath
                                     {
                                         InstallPath = dir,
-                                        Version = GetGameVersion(item1, md5, configIni),
+                                        Version = await GetGameVersionAsync(item1, dir, md5, configIni, cancellation),
                                         SizeText = GetFolderSize(dir),
                                     });
                                     if (!result.Contains(item1))

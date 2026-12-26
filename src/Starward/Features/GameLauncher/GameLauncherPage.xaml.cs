@@ -284,9 +284,10 @@ public sealed partial class GameLauncherPage : PageBase
                 }
                 return;
             }
+            bool isHypergryph = _gameLauncherService.IsHypergryphGame(CurrentGameId);
             bool isGameExeExists = await _gameLauncherService.IsGameExeExistsAsync(CurrentGameId, cancellation: cancellation);
             localGameVersion = await _gameLauncherService.GetLocalGameVersionAsync(CurrentGameId, cancellation: cancellation);
-            if (isGameExeExists && localGameVersion != null)
+            if (isGameExeExists && (localGameVersion != null || isHypergryph))
             {
                 GameState = GameState.StartGame;
             }
@@ -297,9 +298,13 @@ public sealed partial class GameLauncherPage : PageBase
             }
             await CheckGameRunningAsync(cancellation);
             (latestGameVersion, predownloadGameVersion) = await _gameLauncherService.GetLatestGameVersionAsync(CurrentGameId, cancellation);
-            if (latestGameVersion > localGameVersion)
+            if (localGameVersion != null && latestGameVersion > localGameVersion)
             {
                 GameState = GameState.UpdateGame;
+                return;
+            }
+            if (isHypergryph)
+            {
                 return;
             }
             if (predownloadGameVersion > localGameVersion)
@@ -628,6 +633,11 @@ public sealed partial class GameLauncherPage : PageBase
     {
         try
         {
+            if (_gameLauncherService.IsHypergryphGame(CurrentGameId))
+            {
+                InAppToast.MainWindow?.Information(Lang.LauncherPage_InstallGame, "鹰角游戏暂不支持自动下载安装，请先使用官方启动器安装后再点击定位游戏。");
+                return;
+            }
             if (_gameInstallTask is null)
             {
                 await new InstallGameDialog { CurrentGameId = CurrentGameId, XamlRoot = this.XamlRoot, }.ShowAsync();
@@ -717,6 +727,11 @@ public sealed partial class GameLauncherPage : PageBase
     {
         try
         {
+            if (_gameLauncherService.IsHypergryphGame(CurrentGameId))
+            {
+                InAppToast.MainWindow?.Information(Lang.LauncherPage_UpdateGame, $"检测到新版本 ({localGameVersion} -> {latestGameVersion})，鹰角游戏暂不支持自动更新，请使用官方启动器更新。");
+                return;
+            }
             if (localGameVersion is not null && latestGameVersion > localGameVersion)
             {
                 GameInstallProgress? task = await _gameInstallService.StartUpdateAsync(CurrentGameId, GameInstallPath!, UnloadCancellationToken);

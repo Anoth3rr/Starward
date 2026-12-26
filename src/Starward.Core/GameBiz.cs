@@ -53,6 +53,14 @@ public record struct GameBiz
     public const string hyg_global = "hyg_global";
 
 
+    public const string ak = "ak";
+    public const string ak_cn = "ak_cn";
+
+
+    public const string endfield = "endfield";
+    public const string endfield_cn = "endfield_cn";
+
+
 
 
     public static bool TryParse(string? value, out GameBiz gameBiz)
@@ -77,6 +85,7 @@ public record struct GameBiz
         //clgm_cn or clgm_global => true,
         hkrpg_cn or hkrpg_global or hkrpg_bilibili => true,
         nap_cn or nap_global or nap_bilibili => true,
+        ak_cn or endfield_cn => true,
         _ => false,
     };
 
@@ -100,6 +109,8 @@ public record struct GameBiz
         hk4e => CoreLang.Game_GenshinImpact,
         hkrpg => CoreLang.Game_HonkaiStarRail,
         nap => CoreLang.Game_ZZZ,
+        ak => "Arknights",
+        endfield => "Arknights: Endfield",
         _ => "",
     };
 

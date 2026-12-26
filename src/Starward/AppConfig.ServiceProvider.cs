@@ -13,6 +13,7 @@ using Starward.Core.GameRecord.Planet;
 using Starward.Core.GameRecord.StarRail;
 using Starward.Core.GameRecord.ZZZ;
 using Starward.Core.HoYoPlay;
+using Starward.Core.Hypergryph;
 using Starward.Core.Passport;
 using Starward.Core.SelfQuery;
 using Starward.Features.Background;
@@ -96,6 +97,7 @@ public static partial class AppConfig
         sc.AddSingleton<HoYoPlayService>();
         sc.AddSingleton<HoYoPlayClient>();
         sc.AddSingleton<HoYoPlayBetaClient>();
+        sc.AddSingleton<HypergryphClient>();
         sc.AddSingleton<GameNoticeClient>();
         sc.AddSingleton<BackgroundService>();
         sc.AddSingleton<GameLauncherService>();

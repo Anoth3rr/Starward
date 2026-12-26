@@ -109,12 +109,14 @@ public class BackgroundService
     {
         GameBackgroundInfo? backgroundInfo = await _hoYoPlayService.GetGameBackgroundInfoAsync(gameId, cancellationToken);
         List<GameBackground> backgrounds = backgroundInfo?.Backgrounds?.ToList() ?? [];
-        if (await _hoYoPlayService.GetGameInfoAsync(gameId, cancellationToken) is GameInfo gameInfo)
+        if (await _hoYoPlayService.GetGameInfoAsync(gameId, cancellationToken) is GameInfo gameInfo
+            && !string.IsNullOrWhiteSpace(gameInfo.Display.Background?.Url)
+            && !backgrounds.Any(x => string.Equals(x.Background?.Url, gameInfo.Display.Background.Url, StringComparison.OrdinalIgnoreCase)))
         {
             backgrounds.Add(new GameBackground
             {
                 Id = gameInfo.Id,
-                Background = new GameImage { Url = gameInfo.Display.Background?.Url! },
+                Background = new GameImage { Url = gameInfo.Display.Background.Url },
                 Icon = new(),
                 Video = new(),
                 Theme = new(),

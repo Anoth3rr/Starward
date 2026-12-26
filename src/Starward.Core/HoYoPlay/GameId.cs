@@ -49,6 +49,8 @@ public class GameId : IEquatable<GameId>
             GameBiz.nap_cn => new GameId { Id = "x6znKlJ0xK", GameBiz = "nap_cn" },
             GameBiz.nap_global => new GameId { Id = "U5hbdsT9W7", GameBiz = "nap_global" },
             GameBiz.nap_bilibili => new GameId { Id = "HXAFlmYa17", GameBiz = "nap_bilibili" },
+            GameBiz.ak_cn => new GameId { Id = ak_cn, GameBiz = GameBiz.ak_cn },
+            GameBiz.endfield_cn => new GameId { Id = endfield_cn, GameBiz = GameBiz.endfield_cn },
             _ => null,
         };
     }
@@ -112,6 +114,9 @@ public class GameId : IEquatable<GameId>
 
     public const string abc_cn = "m8TGERqknS";
     public const string abc_global = "yneO4yGc4x";
+
+    public const string ak_cn = "GzD1CpaWgmSq1wew";
+    public const string endfield_cn = "6LL0KJuqHBVz33WK";
 
 
 

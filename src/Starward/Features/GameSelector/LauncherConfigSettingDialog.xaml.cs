@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
+using Starward.Core.Hypergryph;
 using Starward.Helpers;
 using System;
 using System.Collections.Generic;
@@ -24,6 +25,8 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
     private readonly HoYoPlayClient _hoYoPlayClient = AppConfig.GetService<HoYoPlayClient>();
 
     private readonly HoYoPlayBetaClient _hoYoPlayBetaClient = AppConfig.GetService<HoYoPlayBetaClient>();
+
+    private readonly HypergryphClient _hypergryphClient = AppConfig.GetService<HypergryphClient>();
 
 
     public LauncherConfigSettingDialog() : base()
@@ -164,13 +167,15 @@ public sealed partial class LauncherConfigSettingDialog : ContentDialogBase
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(EditingConfig.Id) || string.IsNullOrWhiteSpace(EditingConfig.Name) || EditingConfig.Region is not ServerRegion.HoYoverse and not ServerRegion.miHoYo)
+            if (string.IsNullOrWhiteSpace(EditingConfig.Id) || string.IsNullOrWhiteSpace(EditingConfig.Name) || EditingConfig.Region is not ServerRegion.HoYoverse and not ServerRegion.miHoYo and not ServerRegion.Hypergryph)
             {
                 ErrorText = Lang.LauncherConfigSettingDialog_IDNameAndRegionCannotBeEmpty;
                 return;
             }
 
-            IHoYoPlayClient client = EditingConfig.IsBeta ? _hoYoPlayBetaClient : _hoYoPlayClient;
+            IHoYoPlayClient client = EditingConfig.Region is ServerRegion.Hypergryph
+                ? _hypergryphClient
+                : EditingConfig.IsBeta ? _hoYoPlayBetaClient : _hoYoPlayClient;
             client.LauncherConfig = EditingConfig.ToLauncherConfig();
             List<GameInfo> gameInfos = await client.GetGameInfoAsync(token);
             if (gameInfos.Count is 0)

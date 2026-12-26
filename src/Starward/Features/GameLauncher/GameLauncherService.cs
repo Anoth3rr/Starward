@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
+using Starward.Core.Hypergryph;
 using Starward.Features.GameSelector;
 using Starward.Features.GameSetting;
 using Starward.Features.Passport;
@@ -188,6 +189,12 @@ internal partial class GameLauncherService
     #region Game Version
 
 
+    public bool IsHypergryphGame(GameId gameId)
+    {
+        return _hoYoPlayService.GetLauncherConfig(gameId)?.Region is ServerRegion.Hypergryph;
+    }
+
+
     /// <summary>
     /// 本地游戏版本
     /// </summary>
@@ -200,6 +207,10 @@ internal partial class GameLauncherService
         if (string.IsNullOrWhiteSpace(installPath))
         {
             return null;
+        }
+        if (IsHypergryphGame(gameId))
+        {
+            return await HypergryphConfigHelper.GetLocalGameVersionAsync(installPath, cancellation);
         }
         return (await GameConfigService.GetGameConfigIniAsync(installPath, cancellation))?.GameVersion;
     }
@@ -251,6 +262,10 @@ internal partial class GameLauncherService
     /// <returns></returns>
     public async Task<bool> CheckPreDownloadFinishedAsync(GameId gameId, string? installPath = null, CancellationToken cancellation = default)
     {
+        if (IsHypergryphGame(gameId))
+        {
+            return false;
+        }
         installPath ??= GetGameInstallPath(gameId);
         if (string.IsNullOrWhiteSpace(installPath))
         {
@@ -372,6 +387,8 @@ internal partial class GameLauncherService
             GameId.hkrpg_cn or GameId.hkrpg_global or GameId.hkrpg_bili => "StarRail.exe",
             GameId.nap_cn or GameId.nap_global or GameId.nap_bili => "ZenlessZoneZero.exe",
             GameId.hyg_cn or GameId.hyg_global => "PetitPlanet.exe",
+            GameId.ak_cn => "Arknights.exe",
+            GameId.endfield_cn => "Endfield.exe",
             _ => null,
         };
         return name;

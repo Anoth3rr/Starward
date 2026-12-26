@@ -58,6 +58,7 @@ internal partial class GameFeatureConfig
             GameId.nap_global => nap_global,
             GameId.nap_bili => nap_bilibili,
             GameId.hyg_cn or GameId.hyg_global => hyg,
+            GameId.ak_cn or GameId.endfield_cn => hypergryph,
             _ => Default,
         };
         return config;
@@ -252,6 +253,18 @@ internal partial class GameFeatureConfig
             //nameof(SelfQueryPage),
         ],
         InGameNoticesWindow = true,
+        SupportDailyNote = false,
+    };
+
+
+    private static readonly GameFeatureConfig hypergryph = new()
+    {
+        SupportedPages =
+        [
+            nameof(GameLauncherPage),
+            nameof(ScreenshotPage),
+        ],
+        InGameNoticesWindow = false,
         SupportDailyNote = false,
     };
 
