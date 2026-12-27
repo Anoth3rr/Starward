@@ -282,6 +282,7 @@ internal static class DatabaseService
         Sql_v24,
         Sql_v25,
         Sql_v26,
+        Sql_v27,
     ];
 
 
@@ -1325,6 +1326,48 @@ internal static class DatabaseService
         );
 
         PRAGMA USER_VERSION = 26;
+        COMMIT TRANSACTION;
+        """;
+    private const string Sql_v27 = """
+        BEGIN TRANSACTION;
+
+        CREATE TABLE IF NOT EXISTS SilverPalaceGachaItem
+        (
+            Uid       TEXT    NOT NULL,
+            PoolId    TEXT    NOT NULL,
+            Id        INTEGER NOT NULL,
+            ServerId  TEXT    NOT NULL DEFAULT '',
+            PoolName  TEXT    NOT NULL DEFAULT '',
+            ItemName  TEXT    NOT NULL,
+            ItemType  TEXT    NOT NULL,
+            Level     INTEGER NOT NULL,
+            Rarity    INTEGER NOT NULL,
+            IsUp      INTEGER NOT NULL DEFAULT 0,
+            Time      TEXT    NOT NULL,
+            PullOrder INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (Uid, PoolId, Id)
+        );
+        CREATE INDEX IF NOT EXISTS IX_SilverPalaceGachaItem_Uid_Pool ON SilverPalaceGachaItem (Uid, PoolId);
+        CREATE INDEX IF NOT EXISTS IX_SilverPalaceGachaItem_Rarity ON SilverPalaceGachaItem (Rarity);
+        CREATE INDEX IF NOT EXISTS IX_SilverPalaceGachaItem_Time ON SilverPalaceGachaItem (Time);
+
+        CREATE TABLE IF NOT EXISTS SilverPalaceGachaInfo
+        (
+            ItemName TEXT    NOT NULL PRIMARY KEY,
+            ItemType TEXT    NOT NULL,
+            Rarity   INTEGER NOT NULL DEFAULT 0,
+            IconUrl  TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS SilverPalaceGachaAccount
+        (
+            Uid          TEXT NOT NULL PRIMARY KEY,
+            ServerId     TEXT NOT NULL DEFAULT '',
+            Nickname     TEXT NOT NULL DEFAULT '',
+            LastSyncTime TEXT NOT NULL
+        );
+
+        PRAGMA USER_VERSION = 27;
         COMMIT TRANSACTION;
         """;
 

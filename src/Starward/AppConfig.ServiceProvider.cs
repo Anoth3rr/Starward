@@ -5,6 +5,7 @@ using Serilog;
 using Starward.Core.DeviceFp;
 using Starward.Core.Gacha.Endfield;
 using Starward.Core.Gacha.Genshin;
+using Starward.Core.Gacha.SilverPalace;
 using Starward.Core.Gacha.StarRail;
 using Starward.Core.Gacha.Wuwa;
 using Starward.Core.Gacha.ZZZ;
@@ -24,6 +25,7 @@ using Starward.Features.Background;
 using Starward.Features.Database;
 using Starward.Features.Gacha;
 using Starward.Features.Gacha.Endfield;
+using Starward.Features.Gacha.SilverPalace;
 using Starward.Features.Gacha.UIGF;
 using Starward.Features.Gacha.Wuwa;
 using Starward.Features.GameAccount;
@@ -130,6 +132,10 @@ public static partial class AppConfig
         sc.AddSingleton<WuwaGachaClient>();
         sc.AddSingleton<WuwaGachaInfoProvider>();
         sc.AddSingleton<WuwaGachaService>();
+        sc.AddSingleton<SilverPalaceAuthClient>();
+        sc.AddSingleton<SilverPalaceGachaClient>();
+        sc.AddSingleton<SilverPalaceIconProvider>();
+        sc.AddSingleton<SilverPalaceGachaService>();
 
         sc.AddSingleton<DeviceFpClient>();
         sc.AddSingleton<HyperionBH3Client>();

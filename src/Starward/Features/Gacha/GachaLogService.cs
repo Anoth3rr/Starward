@@ -57,6 +57,9 @@ internal abstract class GachaLogService
             GameBiz.wuwa => System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
                 ? "唤取记录"
                 : Lang.GachaLogService_ConveneRecords,
+            GameBiz.silverpalace => System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+                ? "破幕记录"
+                : Lang.GachaLogService_RevelationRecords,
             _ => ""
         };
     }

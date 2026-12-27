@@ -1,6 +1,7 @@
 ﻿using Starward.Core.HoYoPlay;
 using Starward.Features.Gacha;
 using Starward.Features.Gacha.Endfield;
+using Starward.Features.Gacha.SilverPalace;
 using Starward.Features.Gacha.Wuwa;
 using Starward.Features.GameLauncher;
 using Starward.Features.GameRecord;
@@ -62,7 +63,8 @@ internal partial class GameFeatureConfig
             GameId.hyg_cn or GameId.hyg_global => hyg,
             GameId.endfield_cn => endfield_cn,
             GameId.wuwa_cn => wuwa_cn,
-            GameId.ak_cn or GameId.pgr_cn or GameId.silverpalace_cn => hypergryph,
+            GameId.silverpalace_cn => silverpalace_cn,
+            GameId.ak_cn or GameId.pgr_cn => hypergryph,
             _ => Default,
         };
         return config;
@@ -281,6 +283,19 @@ internal partial class GameFeatureConfig
             nameof(GameLauncherPage),
             nameof(ScreenshotPage),
             nameof(WuwaGachaPage),
+        ],
+        InGameNoticesWindow = false,
+        SupportDailyNote = false,
+    };
+
+
+    private static readonly GameFeatureConfig silverpalace_cn = new()
+    {
+        SupportedPages =
+        [
+            nameof(GameLauncherPage),
+            nameof(ScreenshotPage),
+            nameof(SilverPalaceGachaPage),
         ],
         InGameNoticesWindow = false,
         SupportDailyNote = false,

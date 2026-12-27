@@ -2765,6 +2765,15 @@ namespace Starward.Language {
         }
         
         /// <summary>
+        ///   查找类似 Revelation Records 的本地化字符串。
+        /// </summary>
+        public static string GachaLogService_RevelationRecords {
+            get {
+                return ResourceManager.GetString("GachaLogService_RevelationRecords", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 This account has no gacha records in the last 6 months. 的本地化字符串。
         /// </summary>
         public static string GachaLogService_ThisAccountHasNoGachaRecordsInTheLast6Months {

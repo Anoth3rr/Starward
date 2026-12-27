@@ -10,6 +10,7 @@ using Starward.Core;
 using Starward.Core.HoYoPlay;
 using Starward.Features.Gacha;
 using Starward.Features.Gacha.Endfield;
+using Starward.Features.Gacha.SilverPalace;
 using Starward.Features.Gacha.Wuwa;
 using Starward.Features.GameLauncher;
 using Starward.Features.GamepadControl;
@@ -221,7 +222,8 @@ public sealed partial class MainView : UserControl
         NavigationViewItem_Screenshot.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(ScreenshotPage)).ToVisibility();
         NavigationViewItem_GachaLog.Visibility = (CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GachaLogPage))
             || CurrentGameFeatureConfig.SupportedPages.Contains(nameof(EndfieldGachaPage))
-            || CurrentGameFeatureConfig.SupportedPages.Contains(nameof(WuwaGachaPage))).ToVisibility();
+            || CurrentGameFeatureConfig.SupportedPages.Contains(nameof(WuwaGachaPage))
+            || CurrentGameFeatureConfig.SupportedPages.Contains(nameof(SilverPalaceGachaPage))).ToVisibility();
         NavigationViewItem_HoyolabToolbox.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GameRecordPage)).ToVisibility();
         NavigationViewItem_SelfQuery.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(SelfQueryPage)).ToVisibility();
         NavigationViewItem_GenshinBeyondGacha.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GenshinBeyondGachaPage)).ToVisibility();
@@ -254,7 +256,7 @@ public sealed partial class MainView : UserControl
         else if (MainView_Frame.SourcePageType?.Name is not nameof(SettingPage))
         {
             Type? targetPage = MainView_Frame.SourcePageType;
-            if (targetPage == typeof(GachaLogPage) || targetPage == typeof(EndfieldGachaPage) || targetPage == typeof(WuwaGachaPage))
+            if (targetPage == typeof(GachaLogPage) || targetPage == typeof(EndfieldGachaPage) || targetPage == typeof(WuwaGachaPage) || targetPage == typeof(SilverPalaceGachaPage))
             {
                 if (CurrentGameFeatureConfig.SupportedPages.Contains(nameof(EndfieldGachaPage)))
                 {
@@ -263,6 +265,10 @@ public sealed partial class MainView : UserControl
                 else if (CurrentGameFeatureConfig.SupportedPages.Contains(nameof(WuwaGachaPage)))
                 {
                     targetPage = typeof(WuwaGachaPage);
+                }
+                else if (CurrentGameFeatureConfig.SupportedPages.Contains(nameof(SilverPalaceGachaPage)))
+                {
+                    targetPage = typeof(SilverPalaceGachaPage);
                 }
                 else if (CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GachaLogPage)))
                 {
@@ -299,7 +305,9 @@ public sealed partial class MainView : UserControl
                             ? typeof(EndfieldGachaPage)
                             : CurrentGameFeatureConfig.SupportedPages.Contains(nameof(WuwaGachaPage))
                                 ? typeof(WuwaGachaPage)
-                                : typeof(GachaLogPage),
+                                : CurrentGameFeatureConfig.SupportedPages.Contains(nameof(SilverPalaceGachaPage))
+                                    ? typeof(SilverPalaceGachaPage)
+                                    : typeof(GachaLogPage),
                         nameof(GameRecordPage) => typeof(GameRecordPage),
                         nameof(SelfQueryPage) => typeof(SelfQueryPage),
                         nameof(GenshinBeyondGachaPage) => typeof(GenshinBeyondGachaPage),

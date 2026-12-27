@@ -3193,4 +3193,7 @@ After retrieving the data, you can save it to the database in any language or ex
   <data name="GachaLogService_ConveneRecords" xml:space="preserve">
     <value>Convene Records</value>
   </data>
+  <data name="GachaLogService_RevelationRecords" xml:space="preserve">
+    <value>Revelation Records</value>
+  </data>
 </root>

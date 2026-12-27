@@ -422,6 +422,12 @@ public static partial class AppConfig
         set => SetValue(value);
     }
 
+    public static string? LastSilverPalaceGachaUid
+    {
+        get => GetValue<string>();
+        set => SetValue(value);
+    }
+
 
     public static string? GetDisplayGachaBanners(GameBiz game)
     {
