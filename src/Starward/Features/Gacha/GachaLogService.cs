@@ -51,6 +51,9 @@ internal abstract class GachaLogService
             GameBiz.hk4e => Lang.GachaLogService_WishRecords,
             GameBiz.hkrpg => Lang.GachaLogService_WarpRecords,
             GameBiz.nap => Lang.GachaLogService_SignalSearchRecords,
+            GameBiz.endfield => System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+                ? "寻访记录"
+                : Lang.GachaLogService_HeadhuntingRecords,
             _ => ""
         };
     }

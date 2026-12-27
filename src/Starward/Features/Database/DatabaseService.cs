@@ -280,6 +280,7 @@ internal static class DatabaseService
         Sql_v22,
         Sql_v23,
         Sql_v24,
+        Sql_v25,
     ];
 
 
@@ -1216,6 +1217,70 @@ internal static class DatabaseService
         ALTER TABLE GameRecordRole ADD COLUMN Aid INTEGER NOT NULL DEFAULT 0;
 
         PRAGMA USER_VERSION = 24;
+        COMMIT TRANSACTION;
+        """;
+    private const string Sql_v25 = """
+        BEGIN TRANSACTION;
+
+        CREATE TABLE IF NOT EXISTS EndfieldGachaItem
+        (
+            Uid            TEXT    NOT NULL,
+            RecordCategory TEXT    NOT NULL,
+            SeqId          TEXT    NOT NULL,
+            PoolType       TEXT    NOT NULL,
+            PoolId         TEXT    NOT NULL,
+            PoolName       TEXT    NOT NULL,
+            ItemId         TEXT    NOT NULL,
+            ItemName       TEXT    NOT NULL,
+            ItemType       TEXT    NOT NULL,
+            Rarity         INTEGER NOT NULL,
+            IsNew          INTEGER NOT NULL,
+            IsFree         INTEGER NOT NULL,
+            Kind           TEXT    NOT NULL DEFAULT '',
+            PoolVersion    INTEGER NULL,
+            GachaTs        INTEGER NOT NULL,
+            Time           TEXT    NOT NULL,
+            Lang           TEXT,
+            PRIMARY KEY (Uid, RecordCategory, SeqId)
+        );
+        CREATE INDEX IF NOT EXISTS IX_EndfieldGachaItem_Uid_PoolType ON EndfieldGachaItem (Uid, PoolType);
+        CREATE INDEX IF NOT EXISTS IX_EndfieldGachaItem_Uid_PoolId ON EndfieldGachaItem (Uid, PoolId);
+        CREATE INDEX IF NOT EXISTS IX_EndfieldGachaItem_Rarity ON EndfieldGachaItem (Rarity);
+        CREATE INDEX IF NOT EXISTS IX_EndfieldGachaItem_GachaTs ON EndfieldGachaItem (GachaTs);
+
+        CREATE TABLE IF NOT EXISTS EndfieldGachaInfo
+        (
+            Id       TEXT    NOT NULL PRIMARY KEY,
+            Name     TEXT,
+            ItemType TEXT    NOT NULL,
+            Rarity   INTEGER NOT NULL,
+            Icon     TEXT,
+            Source   TEXT
+        );
+        CREATE INDEX IF NOT EXISTS IX_EndfieldGachaInfo_Name ON EndfieldGachaInfo (Name);
+
+        CREATE TABLE IF NOT EXISTS EndfieldPoolInfo
+        (
+            PoolId        TEXT NOT NULL PRIMARY KEY,
+            PoolGachaType TEXT NOT NULL,
+            PoolName      TEXT NOT NULL,
+            PoolType      TEXT NOT NULL,
+            Up6Ids        TEXT,
+            VersionNum    TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS EndfieldGachaAccount
+        (
+            Uid        TEXT NOT NULL PRIMARY KEY,
+            HgUid      TEXT,
+            Nickname   TEXT,
+            ServerId   TEXT NOT NULL DEFAULT '1',
+            ServerName TEXT,
+            CachedUrl  TEXT,
+            UpdateTime TEXT NOT NULL
+        );
+
+        PRAGMA USER_VERSION = 25;
         COMMIT TRANSACTION;
         """;
 

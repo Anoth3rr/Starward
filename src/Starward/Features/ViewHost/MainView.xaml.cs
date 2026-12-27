@@ -9,6 +9,7 @@ using NuGet.Versioning;
 using Starward.Core;
 using Starward.Core.HoYoPlay;
 using Starward.Features.Gacha;
+using Starward.Features.Gacha.Endfield;
 using Starward.Features.GameLauncher;
 using Starward.Features.GamepadControl;
 using Starward.Features.GameRecord;
@@ -217,10 +218,21 @@ public sealed partial class MainView : UserControl
 
         NavigationViewItem_Launcher.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GameLauncherPage)).ToVisibility();
         NavigationViewItem_Screenshot.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(ScreenshotPage)).ToVisibility();
-        NavigationViewItem_GachaLog.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GachaLogPage)).ToVisibility();
+        NavigationViewItem_GachaLog.Visibility = (CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GachaLogPage))
+            || CurrentGameFeatureConfig.SupportedPages.Contains(nameof(EndfieldGachaPage))).ToVisibility();
         NavigationViewItem_HoyolabToolbox.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GameRecordPage)).ToVisibility();
         NavigationViewItem_SelfQuery.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(SelfQueryPage)).ToVisibility();
         NavigationViewItem_GenshinBeyondGacha.Visibility = CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GenshinBeyondGachaPage)).ToVisibility();
+
+        if (CurrentGameId is not null)
+        {
+            string gachaText = GachaLogService.GetGachaLogText(CurrentGameId.GameBiz);
+            if (!string.IsNullOrWhiteSpace(gachaText))
+            {
+                ToolTipService.SetToolTip(NavigationViewItem_GachaLog, gachaText);
+                TextBlock_GachaLog.Text = gachaText;
+            }
+        }
 
         if (CurrentGameId?.GameBiz.IsChinaServer() ?? false)
         {
@@ -239,7 +251,16 @@ public sealed partial class MainView : UserControl
         }
         else if (MainView_Frame.SourcePageType?.Name is not nameof(SettingPage))
         {
-            NavigateTo(MainView_Frame.SourcePageType);
+            Type? targetPage = MainView_Frame.SourcePageType;
+            if (targetPage == typeof(GachaLogPage) && CurrentGameFeatureConfig.SupportedPages.Contains(nameof(EndfieldGachaPage)))
+            {
+                targetPage = typeof(EndfieldGachaPage);
+            }
+            else if (targetPage == typeof(EndfieldGachaPage) && CurrentGameFeatureConfig.SupportedPages.Contains(nameof(GachaLogPage)))
+            {
+                targetPage = typeof(GachaLogPage);
+            }
+            NavigateTo(targetPage);
         }
     }
 
@@ -265,7 +286,9 @@ public sealed partial class MainView : UserControl
                     {
                         nameof(GameLauncherPage) => typeof(GameLauncherPage),
                         nameof(ScreenshotPage) => typeof(ScreenshotPage),
-                        nameof(GachaLogPage) => typeof(GachaLogPage),
+                        nameof(GachaLogPage) => CurrentGameFeatureConfig.SupportedPages.Contains(nameof(EndfieldGachaPage))
+                            ? typeof(EndfieldGachaPage)
+                            : typeof(GachaLogPage),
                         nameof(GameRecordPage) => typeof(GameRecordPage),
                         nameof(SelfQueryPage) => typeof(SelfQueryPage),
                         nameof(GenshinBeyondGachaPage) => typeof(GenshinBeyondGachaPage),

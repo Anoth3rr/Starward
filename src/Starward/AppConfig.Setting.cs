@@ -410,6 +410,12 @@ public static partial class AppConfig
         SetValue(value, "LastGachaUid", game.Game);
     }
 
+    public static string? LastEndfieldGachaUid
+    {
+        get => GetValue<string>();
+        set => SetValue(value);
+    }
+
 
     public static string? GetDisplayGachaBanners(GameBiz game)
     {

@@ -2745,6 +2745,15 @@ namespace Starward.Language {
                 return ResourceManager.GetString("GachaLogService_SignalSearchRecords", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Headhunting Records 的本地化字符串。
+        /// </summary>
+        public static string GachaLogService_HeadhuntingRecords {
+            get {
+                return ResourceManager.GetString("GachaLogService_HeadhuntingRecords", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   查找类似 This account has no gacha records in the last 6 months. 的本地化字符串。

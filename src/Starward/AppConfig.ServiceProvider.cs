@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Starward.Core.DeviceFp;
+using Starward.Core.Gacha.Endfield;
 using Starward.Core.Gacha.Genshin;
 using Starward.Core.Gacha.StarRail;
 using Starward.Core.Gacha.ZZZ;
@@ -21,6 +22,7 @@ using Starward.Core.SelfQuery;
 using Starward.Features.Background;
 using Starward.Features.Database;
 using Starward.Features.Gacha;
+using Starward.Features.Gacha.Endfield;
 using Starward.Features.Gacha.UIGF;
 using Starward.Features.GameAccount;
 using Starward.Features.GameInstall;
@@ -119,6 +121,10 @@ public static partial class AppConfig
         sc.AddSingleton<UIGFGachaService>();
         sc.AddSingleton<GenshinBeyondGachaClient>();
         sc.AddSingleton<GenshinBeyondGachaService>();
+        sc.AddSingleton<EndfieldAuthClient>();
+        sc.AddSingleton<EndfieldGachaClient>();
+        sc.AddSingleton<EndfieldGachaInfoProvider>();
+        sc.AddSingleton<EndfieldGachaService>();
 
         sc.AddSingleton<DeviceFpClient>();
         sc.AddSingleton<HyperionBH3Client>();
