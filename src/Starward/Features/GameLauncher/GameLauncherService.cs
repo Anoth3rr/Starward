@@ -584,6 +584,14 @@ internal partial class GameLauncherService
                 arg = KuroGameLauncher.BuildWutheringWavesArguments(Path.GetDirectoryName(exe), arg);
             }
 
+            if (!thirdPartyTool && gameId.Id is GameId.silverpalace_cn)
+            {
+                var session = SilverPalaceGameLauncher.Launch(exe, arg);
+                session.AttachCleanupOnExit();
+                await _playTimeRecorderService.StartProcessToLogAsync(gameId, session.Process.Id);
+                return session.Process;
+            }
+
             if (!thirdPartyTool && IsHypergryphGame(gameId))
             {
                 int subChannel = _hoYoPlayService.GetLauncherConfig(gameId)?.SubChannel ?? 1;
