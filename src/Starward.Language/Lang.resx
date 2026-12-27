@@ -3190,4 +3190,7 @@ After retrieving the data, you can save it to the database in any language or ex
   <data name="GachaLogService_HeadhuntingRecords" xml:space="preserve">
     <value>Headhunting Records</value>
   </data>
+  <data name="GachaLogService_ConveneRecords" xml:space="preserve">
+    <value>Convene Records</value>
+  </data>
 </root>

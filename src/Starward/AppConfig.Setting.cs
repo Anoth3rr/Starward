@@ -416,6 +416,12 @@ public static partial class AppConfig
         set => SetValue(value);
     }
 
+    public static string? LastWuwaGachaUid
+    {
+        get => GetValue<string>();
+        set => SetValue(value);
+    }
+
 
     public static string? GetDisplayGachaBanners(GameBiz game)
     {

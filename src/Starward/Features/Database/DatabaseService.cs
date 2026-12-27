@@ -281,6 +281,7 @@ internal static class DatabaseService
         Sql_v23,
         Sql_v24,
         Sql_v25,
+        Sql_v26,
     ];
 
 
@@ -1281,6 +1282,49 @@ internal static class DatabaseService
         );
 
         PRAGMA USER_VERSION = 25;
+        COMMIT TRANSACTION;
+        """;
+    private const string Sql_v26 = """
+        BEGIN TRANSACTION;
+
+        CREATE TABLE IF NOT EXISTS WuwaGachaItem
+        (
+            Uid          TEXT    NOT NULL,
+            CardPoolType INTEGER NOT NULL,
+            Id           INTEGER NOT NULL,
+            ResourceId   INTEGER NOT NULL,
+            Name         TEXT    NOT NULL,
+            ResourceType TEXT    NOT NULL,
+            QualityLevel INTEGER NOT NULL,
+            Count        INTEGER NOT NULL DEFAULT 1,
+            Time         TEXT    NOT NULL,
+            Lang         TEXT,
+            PRIMARY KEY (Uid, CardPoolType, Id)
+        );
+        CREATE INDEX IF NOT EXISTS IX_WuwaGachaItem_Uid_Pool ON WuwaGachaItem (Uid, CardPoolType);
+        CREATE INDEX IF NOT EXISTS IX_WuwaGachaItem_QualityLevel ON WuwaGachaItem (QualityLevel);
+        CREATE INDEX IF NOT EXISTS IX_WuwaGachaItem_Time ON WuwaGachaItem (Time);
+
+        CREATE TABLE IF NOT EXISTS WuwaGachaInfo
+        (
+            Name     TEXT    NOT NULL,
+            ItemType TEXT    NOT NULL,
+            Rarity   INTEGER NOT NULL,
+            Icon     TEXT,
+            PRIMARY KEY (Name, ItemType)
+        );
+        CREATE INDEX IF NOT EXISTS IX_WuwaGachaInfo_Name ON WuwaGachaInfo (Name);
+
+        CREATE TABLE IF NOT EXISTS WuwaGachaAccount
+        (
+            Uid        TEXT NOT NULL PRIMARY KEY,
+            ServerId   TEXT NOT NULL,
+            CardPoolId TEXT,
+            CachedUrl  TEXT,
+            UpdateTime TEXT NOT NULL
+        );
+
+        PRAGMA USER_VERSION = 26;
         COMMIT TRANSACTION;
         """;
 
