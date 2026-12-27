@@ -59,27 +59,7 @@ internal static class KuroGameLauncher
             return "hd";
         }
 
-        // 1. 优先检查 Client/Content/{UHD|HD|SD} 下的资源 pak 文件
-        foreach ((string folder, string tier) in new[] { ("UHD", "uhd"), ("HD", "hd"), ("SD", "sd") })
-        {
-            string pakDir = Path.Combine(installPath, "Client", "Content", folder);
-            if (HasAnyFile(pakDir, "*.pak"))
-            {
-                return tier;
-            }
-        }
-
-        // 2. 次优检查 Client/Saved/Resources/Video/{uhd|hd|sd}
-        foreach (string tier in new[] { "uhd", "hd", "sd" })
-        {
-            string videoDir = Path.Combine(installPath, "Client", "Saved", "Resources", "Video", tier);
-            if (Directory.Exists(videoDir) && Directory.EnumerateFileSystemEntries(videoDir).Any())
-            {
-                return tier;
-            }
-        }
-
-        // 3. 尝试读取启动器本地配置中的 bundleName / qualityLevel
+        // 1. 优先读取 launcherDownloadConfig.json 中的 bundles（库洛启动器 v3 权威配置）
         foreach (string fileName in ConfigFileCandidates)
         {
             string path = Path.Combine(installPath, fileName);
@@ -92,6 +72,33 @@ internal static class KuroGameLauncher
                 using var doc = JsonDocument.Parse(File.ReadAllText(path));
                 if (doc.RootElement.ValueKind == JsonValueKind.Object)
                 {
+                    if (doc.RootElement.TryGetProperty("bundles", out JsonElement bundles) && bundles.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (JsonProperty prop in bundles.EnumerateObject())
+                        {
+                            string? bundleTier = NormalizeTier(prop.Name);
+                            if (bundleTier is not null)
+                            {
+                                return bundleTier;
+                            }
+                            if (prop.Value.ValueKind == JsonValueKind.Object
+                                && prop.Value.TryGetProperty("resourcePacks", out JsonElement packs)
+                                && packs.ValueKind == JsonValueKind.Array)
+                            {
+                                foreach (JsonElement pack in packs.EnumerateArray())
+                                {
+                                    if (pack.ValueKind == JsonValueKind.String)
+                                    {
+                                        string? packTier = NormalizeTier(pack.GetString());
+                                        if (packTier is not null)
+                                        {
+                                            return packTier;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     foreach (string prop in new[] { "bundleName", "qualityLevel", "resourceLevel", "krqlv" })
                     {
                         if (doc.RootElement.TryGetProperty(prop, out JsonElement val) && val.ValueKind == JsonValueKind.String)
@@ -107,6 +114,26 @@ internal static class KuroGameLauncher
             }
             catch
             {
+            }
+        }
+
+        // 2. 次优检查 Client/Content/{UHD|HD|SD} 下的资源 pak 文件
+        foreach ((string folder, string tier) in new[] { ("UHD", "uhd"), ("HD", "hd"), ("SD", "sd") })
+        {
+            string pakDir = Path.Combine(installPath, "Client", "Content", folder);
+            if (HasAnyFile(pakDir, "*.pak"))
+            {
+                return tier;
+            }
+        }
+
+        // 3. 兜底检查 Client/Saved/Resources/Video/{uhd|hd|sd}
+        foreach (string tier in new[] { "uhd", "hd", "sd" })
+        {
+            string videoDir = Path.Combine(installPath, "Client", "Saved", "Resources", "Video", tier);
+            if (Directory.Exists(videoDir) && Directory.EnumerateFileSystemEntries(videoDir).Any())
+            {
+                return tier;
             }
         }
 

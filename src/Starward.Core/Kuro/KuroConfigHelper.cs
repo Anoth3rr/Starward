@@ -21,6 +21,7 @@ public static class KuroConfigHelper
             return null;
         }
 
+        Version? fallbackTopLevelVersion = null;
         foreach (string fileName in JsonConfigCandidates)
         {
             string filePath = Path.Join(installPath, fileName);
@@ -32,14 +33,29 @@ public static class KuroConfigHelper
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken).ConfigureAwait(false);
                 using var doc = JsonDocument.Parse(json);
-                if (TryExtractVersionFromJson(doc.RootElement, out Version? ver))
+                if (TryExtractBundleVersionFromJson(doc.RootElement, out Version? bundleVer))
                 {
-                    return ver;
+                    return bundleVer;
+                }
+                if (fallbackTopLevelVersion is null && TryExtractTopLevelVersionFromJson(doc.RootElement, out Version? topVer))
+                {
+                    fallbackTopLevelVersion = topVer;
                 }
             }
             catch
             {
             }
+        }
+
+        Version? packDirVersion = await TryReadResourcePackDirVersionAsync(installPath, cancellationToken).ConfigureAwait(false);
+        if (packDirVersion is not null)
+        {
+            return packDirVersion;
+        }
+
+        if (fallbackTopLevelVersion is not null)
+        {
+            return fallbackTopLevelVersion;
         }
 
         string iniPath = Path.Join(installPath, "config.ini");
@@ -77,7 +93,82 @@ public static class KuroConfigHelper
         return null;
     }
 
-    private static bool TryExtractVersionFromJson(JsonElement element, out Version? version)
+    private static bool TryExtractBundleVersionFromJson(JsonElement element, out Version? version)
+    {
+        version = null;
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (!element.TryGetProperty("bundles", out JsonElement bundles) || bundles.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        Version? best = null;
+        foreach (JsonProperty prop in bundles.EnumerateObject())
+        {
+            if (prop.Value.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+            if (prop.Value.TryGetProperty("version", out JsonElement val)
+                && val.ValueKind == JsonValueKind.String
+                && Version.TryParse(val.GetString(), out Version? parsed))
+            {
+                if (best is null || parsed > best)
+                {
+                    best = parsed;
+                }
+            }
+        }
+
+        if (best is not null)
+        {
+            version = best;
+            return true;
+        }
+        return false;
+    }
+
+    private static async Task<Version?> TryReadResourcePackDirVersionAsync(string installPath, CancellationToken cancellationToken)
+    {
+        string packDir = Path.Join(installPath, "launcherDownloadConfig");
+        if (!Directory.Exists(packDir))
+        {
+            return null;
+        }
+
+        Version? best = null;
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(packDir, "*.json", SearchOption.TopDirectoryOnly))
+            {
+                try
+                {
+                    string json = await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false);
+                    using var doc = JsonDocument.Parse(json);
+                    if (TryExtractTopLevelVersionFromJson(doc.RootElement, out Version? parsed) && parsed is not null)
+                    {
+                        if (best is null || parsed > best)
+                        {
+                            best = parsed;
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
+        }
+        catch
+        {
+        }
+        return best;
+    }
+
+    private static bool TryExtractTopLevelVersionFromJson(JsonElement element, out Version? version)
     {
         version = null;
         if (element.ValueKind != JsonValueKind.Object)
